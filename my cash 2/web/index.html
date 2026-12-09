@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>My Cash </title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="https://img.icons8.com/color/192/wallet--v1.png">
+  <meta name="theme-color" content="#1A56DB">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="My Cash">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="phone-container">
+    <div class="phone-notch"></div>
+    <div id="toast" class="toast"></div>
+
+    <div id="sms-banner" class="sms-banner" onclick="applyAutoFillOtp()">
+      <div class="sms-banner-header">
+        <span class="sms-banner-title"><i class="fa-solid fa-comment-sms"></i> Messages • <b>1500 (My Cash)</b></span>
+        <span>এইমাত্র</span>
+      </div>
+      <div class="sms-banner-body">
+        My Cash নিবন্ধন OTP কোড: <span class="sms-banner-code" id="sms-banner-otp-code">482910</span>। কোডটি অটো-পূরণ করতে ট্যাপ করুন।
+      </div>
+    </div>
+
+    <div class="phone-screen">
+      <div class="status-bar">
+        <span id="clock-time">9:41</span>
+        <div style="display: flex; gap: 10px; align-items: center;">
+          <button onclick="toggleTheme()" style="background:none; border:none; color:var(--primary); cursor:pointer; font-size:14px;" title="Toggle Theme">
+            <i class="fa-solid fa-circle-half-stroke"></i>
+          </button>
+          <i class="fa-solid fa-signal"></i>
+          <i class="fa-solid fa-wifi"></i>
+          <i class="fa-solid fa-battery-full"></i>
+        </div>
+      </div>
+
+      <div id="screen-reg" class="screen active" style="padding: 14px 20px 24px 20px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <span style="font-size: 11px; font-weight: 800; color: var(--primary); background: var(--primary-surface); padding: 4px 10px; border-radius: 20px;" id="lbl-reg-badge">e-KYC নিবন্ধন</span>
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <button class="lang-pill-btn" onclick="toggleLanguage()"><span class="lang-btn-text">English</span></button>
+            <a onclick="skipToLoginIfRegistered()" style="font-size: 12px; font-weight: 700; color: var(--primary); cursor: pointer;" id="lbl-back-to-login">লগ ইন-এ ফিরে যান</a>
+          </div>
+        </div>
+
+        <div class="step-progress-row">
+          <div class="step-bar active" id="bar-1"></div>
+          <div class="step-bar" id="bar-2"></div>
+          <div class="step-bar" id="bar-3"></div>
+          <div class="step-bar" id="bar-4"></div>
+          <div class="step-bar" id="bar-5"></div>
+        </div>
+
+        <div id="reg-step-1">
+          <div style="width: 52px; height: 52px; border-radius: 16px; background: var(--primary-surface); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 12px;">
+            <i class="fa-solid fa-mobile-screen"></i>
+          </div>
+          <h2 style="font-size: 20px; font-weight: 800; color: var(--text-primary); margin-bottom: 4px;" id="lbl-reg-s1-title">My Cash একাউন্ট নিবন্ধন</h2>
+          <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;" id="lbl-reg-s1-sub">বাংলাদেশ ব্যাংক ও বিকাশ গাইডলাইন অনুযায়ী রেজিস্ট্রেশন বাধ্যতামূলক।</p>
+
+          <div class="form-group">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <label class="form-label" id="lbl-reg-phone">মোবাইল নম্বর (SIM Card)</label>
+              <span id="reg-phone-counter" style="font-size: 11px; color: var(--text-secondary);">0/১১ সংখ্যা</span>
+            </div>
+            <input type="tel" id="reg-phone" class="form-input" placeholder="01XXXXXXXXX" maxlength="11" value="01712345678" oninput="onPhoneInputChanged()">
+            <div id="sim-detect-badge" style="display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--primary); margin-top: 6px; font-weight: 600;">
+              <i class="fa-solid fa-sim-card"></i> <span>নম্বর লিখলে সিম অপারেটর স্বয়ংক্রিয়ভাবে শনাক্ত হবে</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" id="lbl-reg-op">মোবাইল অপারেটর নির্বাচন করুন</label>
+            <select id="reg-operator" class="form-input" onchange="onOperatorDropdownChanged()">
+              <option value="Grameenphone">গ্রামীণফোন (Grameenphone)</option>
+              <option value="Robi">রবি (Robi)</option>
+              <option value="Banglalink">বাংলালিংক (Banglalink)</option>
+              <option value="Airtel">এয়ারটেল (Airtel)</option>
+              <option value="Teletalk">টেলিটক (Teletalk)</option>
+            </select>
+          </div>
+
+          <div id="sim-operator-mismatch-alert" style="display: none; background: #FEF3C7; border: 1px solid #F59E0B; color: #92400E; padding: 10px 12px; border-radius: 12px; font-size: 12px; margin-bottom: 12px;">
+            <span id="sim-mismatch-text"></span>
+          </div>
+
+          <div style="background: var(--primary-surface); border: 1px solid var(--primary-border); padding: 12px; border-radius: 12px; font-size: 12px; color: var(--primary-dark); margin-bottom: 16px;" id="lbl-reg-binding">
+            <i class="fa-solid fa-shield-halved"></i> আপনার ডিভাইস ও সিম অটো-বাইন্ডিং দ্বারা ১০০% সুরক্ষিত।
+          </div>
+
+          <button class="btn-primary" onclick="proceedToStep(2)" id="btn-reg-s1-next">
+            OTP পাঠান ও পরবর্তী ধাপ <i class="fa-solid fa-arrow-right"></i>
+          </button>
+
+          <div style="text-align: center; margin-top: 14px;">
+            <a onclick="skipToLoginIfRegistered()" style="font-size: 12px; font-weight: 700; color: var(--primary); cursor: pointer;" id="lbl-reg-existing">ইতিমধ্যে একাউন্ট আছে? সরাসরি লগ ইন করুন →</a>
+          </div>
+        </div>
+
+        <div id="reg-step-2" style="display: none;">
+          <div style="width: 52px; height: 52px; border-radius: 16px; background: var(--primary-surface); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 12px;">
+            <i class="fa-solid fa-comment-sms"></i>
+          </div>
+          <h2 style="font-size: 20px; font-weight: 800; color: var(--text-primary); margin-bottom: 4px;" id="lbl-reg-s2-title">৬-সংখ্যার OTP কোড যাচাই</h2>
+          <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 8px;">আপনার <b id="otp-sent-phone-lbl">+88 01712345678</b> নম্বরে কোড পাঠানো হয়েছে।</p>
+
+          <div id="otp-autofill-badge" style="font-size: 12px; color: var(--primary); font-weight: 700; margin-bottom: 6px;">
+            <i class="fa-solid fa-spinner fa-spin"></i> নতুন এসএমএস ওটিপি অপেক্ষা করা হচ্ছে...
+          </div>
+
+          <input type="tel" id="otp-hidden-input" maxlength="6" oninput="onOtpInputTyped(this.value)" style="position: absolute; opacity: 0; pointer-events: none;">
+          <div class="otp-boxes-row" onclick="focusOtpInput()">
+            <div class="otp-box active-cursor" id="otp-box-1">-</div>
+            <div class="otp-box" id="otp-box-2">-</div>
+            <div class="otp-box" id="otp-box-3">-</div>
+            <div class="otp-box" id="otp-box-4">-</div>
+            <div class="otp-box" id="otp-box-5">-</div>
+            <div class="otp-box" id="otp-box-6">-</div>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 20px;">
+            <span style="color: var(--text-secondary);"><span id="lbl-otp-time-prefix">সময় বাকি:</span> <b id="otp-timer-lbl">02:00</b></span>
+            <a onclick="resendOtpSms()" style="color: var(--primary); font-weight: 700; cursor: pointer;" id="lbl-otp-resend">পুনরায় কোড পাঠান</a>
+          </div>
+
+          <div style="display: flex; gap: 8px;">
+            <button class="btn-secondary" style="flex: 1;" onclick="proceedToStep(1)" id="btn-otp-back">
+              <i class="fa-solid fa-arrow-left"></i> পেছনে
+            </button>
+            <button class="btn-primary" style="flex: 2;" onclick="verifyOtpAndProceed()" id="btn-confirm-otp">
+              OTP নিশ্চিত করুন <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+
+        <div id="reg-step-3" style="display: none;">
+          <div style="width: 52px; height: 52px; border-radius: 16px; background: var(--primary-surface); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 12px;">
+            <i class="fa-solid fa-id-card"></i>
+          </div>
+          <h2 style="font-size: 20px; font-weight: 800; color: var(--text-primary); margin-bottom: 4px;" id="lbl-reg-s3-title">স্মার্ট NID কার্ড ভেরিফিকেশন</h2>
+          <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;" id="lbl-reg-s3-sub">আপনার জাতীয় পরিচয়পত্রের তথ্য নিশ্চিত করুন।</p>
+
+          <div class="form-group">
+            <label class="form-label" id="lbl-reg-name">পূর্ণ নাম (NID অনুযায়ী)</label>
+            <input type="text" id="reg-fullname" class="form-input" value="Abidur Rahman">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" id="lbl-reg-nid">স্মার্ট NID নম্বর (১০ বা ১৭ সংখ্যা)</label>
+            <input type="number" id="reg-nid-num" class="form-input" value="8291049281">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" id="lbl-reg-dob">জন্মতারিখ (দিন/মাস/বছর)</label>
+            <input type="text" id="reg-dob" class="form-input" value="15/08/1998">
+          </div>
+
+          <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+            <div onclick="uploadNidPhoto('front')" style="flex: 1; border: 1.5px dashed var(--primary); background: var(--primary-surface); border-radius: 12px; padding: 10px; text-align: center; cursor: pointer;">
+              <i class="fa-solid fa-camera" style="color: var(--primary); font-size: 18px;"></i>
+              <div style="font-size: 11px; font-weight: 700; color: var(--primary-dark); margin-top: 4px;">NID সামনের ছবি ✓</div>
+            </div>
+            <div onclick="uploadNidPhoto('back')" style="flex: 1; border: 1.5px dashed var(--primary); background: var(--primary-surface); border-radius: 12px; padding: 10px; text-align: center; cursor: pointer;">
+              <i class="fa-solid fa-camera" style="color: var(--primary); font-size: 18px;"></i>
+              <div style="font-size: 11px; font-weight: 700; color: var(--primary-dark); margin-top: 4px;" id="lbl-nid-back">NID পেছনের ছবি ✓</div>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 8px;">
+            <button class="btn-secondary" style="flex: 1;" onclick="proceedToStep(2)">
+              <i class="fa-solid fa-arrow-left"></i> পেছনে
+            </button>
+            <button class="btn-primary" style="flex: 2;" onclick="proceedToStep(4)">
+              NID তথ্য নিশ্চিত করুন <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+
+        <div id="reg-step-4" style="display: none;">
+          <h2 style="font-size: 20px; font-weight: 800; color: var(--text-primary); margin-bottom: 4px;" id="lbl-reg-s4-title">চেহারা স্ক্যান ও তথ্যাবলি</h2>
+          <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;" id="lbl-reg-s4-sub">লাইভ সেলফি ও বাংলাদেশ ব্যাংক নির্দেশিত তথ্য দিন।</p>
+
+          <div onclick="retakeFaceScan()" title="পুনরায় ফেস স্ক্যান করতে ট্যাপ করুন" style="width: 130px; height: 130px; border-radius: 50%; border: 3px solid var(--primary); margin: 0 auto 16px auto; background: var(--primary-surface); display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; cursor: pointer;">
+            <i class="fa-solid fa-user-check" style="font-size: 52px; color: var(--primary);"></i>
+            <div style="position: absolute; bottom: 8px; background: rgba(16, 185, 129, 0.95); color: white; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 10px;" id="lbl-face-done">
+              ফেস স্ক্যান সম্পন্ন ✓
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" id="lbl-reg-occ">পেশা (Occupation)</label>
+            <select id="reg-occupation" class="form-input">
+              <option value="ছাত্র / ছাত্রী">ছাত্র / ছাত্রী (Student)</option>
+              <option value="চাকরিজীবী">চাকরিজীবী (Private / Govt)</option>
+              <option value="ব্যবসায়ী">ব্যবসায়ী (Business)</option>
+              <option value="ফ্রিল্যান্সার">ফ্রিল্যান্সার (Freelancer)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" id="lbl-reg-nom">নমিনির নাম ও সম্পর্ক</label>
+            <input type="text" id="reg-nominee" class="form-input" value="মা (Mother - রেহানা পারভীন)">
+          </div>
+
+          <div style="display: flex; gap: 8px;">
+            <button class="btn-secondary" style="flex: 1;" onclick="proceedToStep(3)">
+              <i class="fa-solid fa-arrow-left"></i> পেছনে
+            </button>
+            <button class="btn-primary" style="flex: 2;" onclick="proceedToStep(5)">
+              পরবর্তী (পিন সেট) <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+
+        <div id="reg-step-5" style="display: none;">
+          <div style="width: 52px; height: 52px; border-radius: 16px; background: var(--primary-surface); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 12px;">
+            <i class="fa-solid fa-lock"></i>
+          </div>
+          <h2 style="font-size: 20px; font-weight: 800; color: var(--text-primary); margin-bottom: 4px;" id="lbl-reg-s5-title">নতুন ৫-সংখ্যার পিন সেট করুন</h2>
+          <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 18px;" id="lbl-reg-s5-sub">লগ ইন ও প্রতিটি লেনদেনে আপনার গোপন পিন প্রয়োজন হবে।</p>
+
+          <div class="form-group">
+            <label class="form-label" id="lbl-pin-new">নতুন পিন (৫ সংখ্যা)</label>
+            <input type="password" id="reg-pin" class="form-input" maxlength="5" value="12345" style="letter-spacing: 6px; font-size: 20px;">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" id="lbl-pin-conf">পিন পুনরায় দিন</label>
+            <input type="password" id="reg-pin-confirm" class="form-input" maxlength="5" value="12345" style="letter-spacing: 6px; font-size: 20px;">
+          </div>
+
+          <div style="background: var(--primary-surface); border: 1px solid var(--primary-border); padding: 12px; border-radius: 12px; font-size: 12px; color: var(--primary-dark); margin-bottom: 22px;" id="lbl-pin-warn">
+            <i class="fa-solid fa-triangle-exclamation"></i> আপনার পিন সম্পূর্ণ গোপন রাখুন। কাউকে কখনোই পিন শেয়ার করবেন না।
+          </div>
+
+          <div style="display: flex; gap: 8px;">
+            <button class="btn-secondary" style="flex: 1;" onclick="proceedToStep(4)">
+              <i class="fa-solid fa-arrow-left"></i> পেছনে
+            </button>
+            <button class="btn-primary" style="flex: 2;" onclick="finishRegistration()" id="btn-finish-reg">
+              ✓ সম্পন্ন করুন
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="screen-login" class="screen">
+        <div class="login-topbar">
+          <button class="back-btn-simple" onclick="handleLoginBack()" title="পেছনে যান">
+            <i class="fa-solid fa-arrow-left"></i>
+          </button>
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <button class="lang-pill-btn" id="btn-pwa-install-login" onclick="triggerPwaInstall()" style="background: var(--income); color: white; border-color: var(--income); font-weight: 700; display: inline-flex; align-items: center; gap: 4px;" title="অ্যাপ ইনস্টল করুন">
+              <i class="fa-solid fa-download"></i> <span id="lbl-install-txt-login">ইনস্টল</span>
+            </button>
+            <button class="lang-pill-btn" onclick="toggleLanguage()">
+              <span class="lang-btn-text" id="lang-btn-text">English</span>
+            </button>
+            <button class="qr-icon-btn" onclick="openQrModal('myqr')" title="My QR">
+              <i class="fa-solid fa-qrcode"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="login-body">
+          <div class="origami-logo">
+            <svg viewBox="0 0 100 100">
+              <polygon points="50,10 90,40 50,70 10,40" opacity="0.9" />
+              <polygon points="50,70 90,40 70,90" opacity="0.75" />
+              <polygon points="50,70 10,40 30,90" opacity="0.6" />
+            </svg>
+          </div>
+
+          <div class="login-heading" id="lbl-login-heading">Log In</div>
+          <div class="login-subheading" id="lbl-login-sub">to your My Cash account</div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+            <div class="field-label" id="lbl-account" style="margin-bottom: 0;">Account Number</div>
+            <a onclick="goToRegistrationFlow()" style="font-size: 12px; font-weight: 700; color: var(--primary); cursor: pointer;" id="lbl-change-num">
+              নতুন নম্বর?
+            </a>
+          </div>
+          <div class="account-num-display" id="user-display-phone">+88 01712-345678</div>
+
+          <div class="field-label" id="lbl-pin">My Cash PIN</div>
+          <div class="pin-input-container">
+            <div id="pin-dots-view" class="pin-placeholder">Enter My Cash PIN</div>
+            <button class="face-id-btn" onclick="openBiometricSetup()" title="Touch/Face ID">
+              <i class="fa-solid fa-fingerprint"></i>
+            </button>
+          </div>
+
+          <a class="forgot-pin-link" id="lbl-forgot-pin" onclick="showToast('পিন রিসেট ওটিপি আপনার নম্বরে পাঠানো হয়েছে!')">
+            Forgot PIN? Try PIN Reset
+          </a>
+
+          <div class="login-reg-box" onclick="goToRegistrationFlow()">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <div class="login-reg-icon"><i class="fa-solid fa-user-plus"></i></div>
+              <div>
+                <div style="font-size: 13px; font-weight: 800; color: var(--text-primary);" id="lbl-reg-title">New to My Cash?</div>
+                <div style="font-size: 11px; color: var(--text-secondary);" id="lbl-reg-sub">Complete e-KYC Registration</div>
+              </div>
+            </div>
+            <span style="font-size: 12px; font-weight: 800; color: var(--primary);" id="lbl-reg-action">Register →</span>
+          </div>
+        </div>
+
+        <div class="next-bar" id="login-next-bar" onclick="submitLoginPin()">
+          <span id="lbl-next-bar">পরবর্তী</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </div>
+
+        <div class="keypad-container">
+          <button class="key-btn" onclick="pressKey('1')">1</button>
+          <button class="key-btn" onclick="pressKey('2')">2</button>
+          <button class="key-btn" onclick="pressKey('3')">3</button>
+          <button class="key-btn" onclick="pressKey('4')">4</button>
+          <button class="key-btn" onclick="pressKey('5')">5</button>
+          <button class="key-btn" onclick="pressKey('6')">6</button>
+          <button class="key-btn" onclick="pressKey('7')">7</button>
+          <button class="key-btn" onclick="pressKey('8')">8</button>
+          <button class="key-btn" onclick="pressKey('9')">9</button>
+          <button class="key-btn" onclick="clearPin()" style="font-size: 18px; color: var(--text-muted);"><i class="fa-solid fa-xmark"></i></button>
+          <button class="key-btn" onclick="pressKey('0')">0</button>
+          <button class="key-btn" onclick="deletePin()" style="font-size: 18px; color: var(--text-muted);"><i class="fa-solid fa-delete-left"></i></button>
+        </div>
+      </div>
+
+      <div id="screen-biometric" class="screen">
+        <div class="biometric-header">
+          <button onclick="backToLogin()" style="background:none; border:none; color:white; font-size:16px; cursor:pointer;" title="Back">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+          <div style="flex: 1; text-align: center; font-size: 16px; font-weight: 700; margin-right: 20px;" id="lbl-bio-header">Touch/Face ID</div>
+        </div>
+
+        <div class="biometric-body">
+          <div class="phone-hand-graphic">
+            <i class="fa-solid fa-mobile-screen"></i>
+          </div>
+
+          <div style="font-size: 20px; font-weight: 800; color: var(--text-primary); margin-bottom: 6px; text-align: center;" id="lbl-bio-title">Enable Touch/Face ID</div>
+          <div style="font-size: 13px; color: var(--text-secondary); text-align: center; line-height: 1.45; margin-bottom: 24px;" id="lbl-bio-sub">Touch/Face ID of your handset will be used for login</div>
+
+          <div class="info-card-item">
+            <i class="fa-solid fa-shield-halved" style="color: var(--primary); font-size: 22px; margin-top: 2px;"></i>
+            <div>
+              <div style="font-size: 14px; font-weight: 700; color: var(--text-primary); margin-bottom: 3px;" id="lbl-bio-sec-title">Information Secured</div>
+              <div style="font-size: 12px; color: var(--text-secondary); line-height: 1.4;" id="lbl-bio-sec-body">My Cash will not store Touch/Face ID information from your handset</div>
+            </div>
+          </div>
+
+          <div class="info-card-item">
+            <i class="fa-solid fa-user-shield" style="color: var(--primary); font-size: 22px; margin-top: 2px;"></i>
+            <div>
+              <div style="font-size: 14px; font-weight: 700; color: var(--text-primary); margin-bottom: 3px;" id="lbl-bio-own-title">Add Your Touch/Face ID Only</div>
+              <div style="font-size: 12px; color: var(--text-secondary); line-height: 1.4;" id="lbl-bio-own-body">To keep personal information safe, do not add others Touch/Face ID in your handset</div>
+            </div>
+          </div>
+        </div>
+
+        <button class="biometric-bottom-btn" onclick="confirmBiometricLogin()">
+          <span id="lbl-bio-next">Next</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+
+      <div id="screen-home" class="screen">
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 18px;">
+          <div style="display: flex; align-items: center; gap: 10px; cursor: pointer;" onclick="setNavActive(4); openModal('modal-profile');">
+            <div style="width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); color: white; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 17px; border: 2px solid white; box-shadow: 0 4px 10px rgba(26, 86, 219, 0.3);" id="home-avatar">A</div>
+            <div>
+              <div style="font-size: 15px; font-weight: 800; color: var(--text-primary);" id="home-name">Abidur Rahman</div>
+              <div style="font-size: 11px; color: var(--income); font-weight: 700;" id="lbl-home-ekyc">✓ e-KYC ভেরিফায়েড</div>
+              <div style="font-size: 10px; color: var(--text-secondary);" id="home-phone-sub">01712345678</div>
+            </div>
+          </div>
+          <div style="display: flex; gap: 10px; align-items: center;">
+            <button class="lang-pill-btn" id="btn-pwa-install-home" onclick="triggerPwaInstall()" style="background: var(--income); color: white; border-color: var(--income); font-weight: 700; display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px;">
+              <i class="fa-solid fa-download"></i> <span id="lbl-install-txt-home">ইনস্টল</span>
+            </button>
+            <button onclick="forceCloudSyncNow()" style="background:none; border:none; color:var(--primary); font-size:16px; cursor:pointer;" title="ইনকামিং টাকা রিফ্রেশ করুন">
+              <i class="fa-solid fa-rotate"></i>
+            </button>
+            <button class="lang-pill-btn" onclick="toggleLanguage()" title="Change Language">
+              <span class="lang-btn-text">English</span>
+            </button>
+            <button onclick="openModal('modal-limits')" style="background:none; border:none; color:var(--text-secondary); font-size:16px; cursor:pointer;" title="সীমা ও চার্জ">
+              <i class="fa-solid fa-chart-simple"></i>
+            </button>
+            <button onclick="logoutToLock()" style="background:none; border:none; color:var(--text-secondary); font-size:16px; cursor:pointer;" title="লগ আউট">
+              <i class="fa-solid fa-arrow-right-from-bracket"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="balance-card-blue">
+          <div class="tap-balance-btn" onclick="toggleBalance()">
+            <i class="fa-solid fa-coins" style="color: #FFE600; margin-right: 8px;"></i>
+            <span id="tap-balance-lbl" style="font-size: 13px; font-weight: 600;">ব্যালেন্স জানতে ট্যাপ করুন</span>
+          </div>
+
+          <div style="font-size: 30px; font-weight: 800; margin-bottom: 12px;" id="val-balance">৳ ••••••••</div>
+
+          <div style="display: flex; gap: 10px;">
+            <div style="flex: 1; background: rgba(0, 0, 0, 0.22); border-radius: 12px; padding: 8px 12px;">
+              <div style="font-size: 11px; opacity: 0.85;" id="lbl-home-income-title">মোট ইনকাম</div>
+              <div style="font-size: 15px; font-weight: 700;" id="home-income">৳ ৩২,০০০</div>
+            </div>
+            <div style="flex: 1; background: rgba(0, 0, 0, 0.22); border-radius: 12px; padding: 8px 12px;">
+              <div style="font-size: 11px; opacity: 0.85;" id="lbl-home-expense-title">মোট ব্যয়</div>
+              <div style="font-size: 15px; font-weight: 700;" id="home-expense">৳ ৭,১৫০</div>
+            </div>
+          </div>
+        </div>
+
+        <div onclick="openAiChatModal()" style="margin: 0 18px 12px 18px; background: linear-gradient(135deg, #0B2560 0%, #1A56DB 100%); border-radius: 16px; padding: 12px 14px; color: white; display: flex; align-items: center; justify-content: space-between; cursor: pointer; box-shadow: 0 6px 16px rgba(26, 86, 219, 0.25);">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <div style="width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 18px;">
+              <i class="fa-solid fa-robot" style="color: #60A5FA;"></i>
+            </div>
+            <div>
+              <div style="font-size: 13px; font-weight: 800; display: flex; align-items: center; gap: 6px;">
+                <span>My Cash AI সহকারী</span>
+                <span style="font-size: 9px; background: #10B981; color: white; padding: 2px 6px; border-radius: 8px;">LIVE</span>
+              </div>
+              <div style="font-size: 11px; opacity: 0.85;">খরচ, ব্যালেন্স বা সঞ্চয় নিয়ে প্রশ্ন করুন</div>
+            </div>
+          </div>
+          <div style="background: rgba(255,255,255,0.15); padding: 6px 10px; border-radius: 10px; font-size: 11px; font-weight: 700;">
+            চ্যাট করুন <i class="fa-solid fa-chevron-right" style="font-size: 10px;"></i>
+          </div>
+        </div>
+
+        <div id="incoming-requests-box" style="margin: 0 18px 12px 18px; display: none; flex-direction: column; gap: 8px;"></div>
+
+        <div style="margin: 0 18px 14px 18px; display: flex; gap: 8px;">
+          <button onclick="openModal('modal-request-money')" style="flex: 1; background: var(--surface); border: 1.5px dashed var(--primary); color: var(--primary); padding: 10px 8px; border-radius: 12px; font-weight: 700; font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px;">
+            <i class="fa-solid fa-hand-holding-dollar"></i> <span id="lbl-home-req-money">টাকা রিকোয়েস্ট</span>
+          </button>
+          <button onclick="openModal('modal-recharge')" style="flex: 1; background: var(--primary-surface); border: 1.5px solid var(--primary-border); color: var(--primary-dark); padding: 10px 8px; border-radius: 12px; font-weight: 700; font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px;">
+            <i class="fa-solid fa-mobile-screen-button" style="color: var(--primary);"></i> <span id="lbl-home-recharge">মোবাইল রিচার্জ</span>
+          </button>
+        </div>
+
+        <div class="services-grid-8">
+          <button class="service-btn" onclick="openModal('modal-send-money')">
+            <div class="service-btn-icon"><i class="fa-solid fa-paper-plane"></i></div>
+            <span class="service-btn-name" id="srv-name-send">সেন্ড মানি</span>
+          </button>
+          <button class="service-btn" onclick="openModal('modal-cash-out')">
+            <div class="service-btn-icon"><i class="fa-solid fa-money-bill-wave"></i></div>
+            <span class="service-btn-name" id="srv-name-cashout">ক্যাশ আউট</span>
+          </button>
+          <button class="service-btn" onclick="openModal('modal-voucher')">
+            <div class="service-btn-icon"><i class="fa-solid fa-ticket"></i></div>
+          <button class="service-btn" onclick="openModal('modal-voucher')">
+            <div class="service-btn-icon"><i class="fa-solid fa-ticket"></i></div>
+            <span class="service-btn-name" id="srv-name-voucher">ভাউচার / কুপন</span>
+          </button>
+          <button class="service-btn" onclick="openModal('modal-payment')">
+            <div class="service-btn-icon"><i class="fa-solid fa-bag-shopping"></i></div>
+            <span class="service-btn-name" id="srv-name-payment">পেমেন্ট</span>
+          </button>
+          <button class="service-btn" onclick="openModal('modal-add-money')">
+            <div class="service-btn-icon"><i class="fa-solid fa-credit-card"></i></div>
+            <span class="service-btn-name" id="srv-name-add">অ্যাড মানি</span>
+          </button>
+          <button class="service-btn" onclick="openModal('modal-pay-bill')">
+            <div class="service-btn-icon"><i class="fa-solid fa-receipt"></i></div>
+            <span class="service-btn-name" id="srv-name-paybill">পে বিল</span>
+          </button>
+          <button class="service-btn" onclick="openModal('modal-savings')">
+            <div class="service-btn-icon"><i class="fa-solid fa-piggy-bank"></i></div>
+            <span class="service-btn-name" id="srv-name-savings">সেভিংস</span>
+          </button>
+          <button class="service-btn" onclick="openModal('modal-split-bill')">
+            <div class="service-btn-icon"><i class="fa-solid fa-users"></i></div>
+            <span class="service-btn-name" id="srv-name-split">বিল স্প্লিট</span>
+          </button>
+        </div>
+
+        <div style="padding: 0 20px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+          <span style="font-size: 15px; font-weight: 700; color: var(--text-primary);" id="lbl-recent-tx">সাম্প্রতিক লেনদেন</span>
+          <span onclick="setNavActive(3); openModal('modal-statement')" style="font-size: 12px; font-weight: 700; color: var(--primary); cursor: pointer;" id="lbl-see-all">সব দেখুন</span>
+        </div>
+
+        <div style="padding: 0 18px;" id="home-tx-list">
+
+        </div>
+      </div>
+    </div>
+
+    <div id="bottom-nav" class="app-bottom-nav">
+      <button class="app-nav-item active" onclick="setNavActive(0); goToHome();">
+        <i class="fa-solid fa-house"></i>
+        <span id="nav-lbl-home">হোম</span>
+      </button>
+      <button class="app-nav-item" onclick="setNavActive(1); openModal('modal-accounts');">
+        <i class="fa-solid fa-wallet"></i>
+        <span id="nav-lbl-acc">অ্যাকাউন্ট</span>
+      </button>
+      <button class="qr-circle-btn" onclick="openQrModal('scan')" title="Scan QR">
+        <i class="fa-solid fa-qrcode"></i>
+      </button>
+      <button class="app-nav-item" onclick="setNavActive(3); openModal('modal-statement');">
+        <i class="fa-solid fa-receipt"></i>
+        <span id="nav-lbl-stmt">স্টেটমেন্ট</span>
+      </button>
+      <button class="app-nav-item" onclick="setNavActive(4); openModal('modal-profile');">
+        <i class="fa-solid fa-user"></i>
+        <span id="nav-lbl-prof">প্রোফাইল</span>
+      </button>
+    </div>
+
+    <div id="modal-send-money" class="modal-overlay">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <div class="modal-title" id="lbl-modal-sm-title"><i class="fa-solid fa-paper-plane" style="color: var(--primary);"></i> সেন্ড মানি (Send Money)</div>
+          <button class="modal-close-btn" onclick="closeModal('modal-send-money')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <div id="sm-step-form">
+          <div class="form-group">
+            <label class="form-label" id="lbl-sm-recip">প্রাপকের নম্বর</label>
+            <input type="tel" id="sm-recipient" class="form-input" placeholder="01XXXXXXXXX" value="01911-234567" oninput="updateSmFee()">
+            <div style="display: flex; gap: 6px; margin-top: 6px;">
+              <button class="chip-btn" onclick="document.getElementById('sm-recipient').value='01911-234567'; updateSmFee();">সাকিব (প্রিয়)</button>
+              <button class="chip-btn" onclick="document.getElementById('sm-recipient').value='01822-334455'; updateSmFee();">মা</button>
+              <button class="chip-btn" onclick="document.getElementById('sm-recipient').value='01733-445566'; updateSmFee();">রাকিব</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" id="lbl-sm-amt">পরিমাণ (৳)</label>
+            <input type="number" id="sm-amount" class="form-input" placeholder="0.00" value="1500" oninput="updateSmFee()">
+            <div style="display: flex; gap: 6px; margin-top: 6px;">
+              <button class="chip-btn" onclick="setSmAmount(500)">৳ ৫০০</button>
+              <button class="chip-btn" onclick="setSmAmount(1000)">৳ ১,০০০</button>
+              <button class="chip-btn" onclick="setSmAmount(1500)">৳ ১,৫০০</button>
+              <button class="chip-btn" onclick="setSmAmount(2000)">৳ ২,০০০</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" id="lbl-sm-ref">রেফারেন্স (ঐচ্ছিক)</label>
+            <input type="text" id="sm-ref" class="form-input" placeholder="নোট লিখুন" value="ব্যক্তিগত খরচ">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" id="lbl-sm-pin">৫-সংখ্যার পিন দিন</label>
+            <input type="password" id="sm-pin" class="form-input" maxlength="5" inputmode="numeric" placeholder="•••••" style="letter-spacing: 5px;">
+          </div>
+
+          <div style="background: var(--primary-surface); padding: 10px 14px; border-radius: 12px; font-size: 12px; color: var(--primary-dark); margin-bottom: 12px;">
+            <div style="display: flex; justify-content: space-between;">
+              <span id="lbl-sm-fee-text">চার্জ:</span>
+              <span id="sm-fee-lbl" style="font-weight: 800; color: var(--income);">৳ ০.০০ (ফ্রি)</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-top: 4px;">
+              <span id="lbl-sm-avail-text">ব্যবহারযোগ্য ব্যালেন্স:</span>
+              <span style="font-weight: 700;" id="sm-avail-balance">৳ ২৪,৮৫০.০০</span>
+            </div>
+          </div>
+
+          <div class="tap-hold-container" id="sm-hold-btn" onmousedown="startHold('sm')" onmouseup="cancelHold('sm')" onmouseleave="cancelHold('sm')" ontouchstart="startHold('sm')" ontouchend="cancelHold('sm')">
+            <div class="tap-hold-progress" id="sm-progress"></div>
+            <div class="tap-hold-text" id="sm-hold-text">
+              <i class="fa-solid fa-fingerprint"></i> ট্যাপ করে ধরে রাখুন
+            </div>
+          </div>
+        </div>
+
+        <div id="sm-step-receipt" style="display: none;">
+          <div class="receipt-box">
+            <div style="width: 50px; height: 50px; border-radius: 50%; background: #DCFCE7; color: #16A34A; display: flex; align-items: center; justify-content: center; font-size: 26px; margin: 0 auto 10px auto;">
+              <i class="fa-solid fa-check"></i>
+            </div>
+            <h3 style="font-size: 18px; font-weight: 800; color: var(--text-primary); margin-bottom: 2px;" id="lbl-sm-rec-title">সেন্ড মানি সফল হয়েছে</h3>
+            <div style="font-size: 24px; font-weight: 800; color: var(--primary); margin: 6px 0;" id="sm-rec-amount">৳ ১,৫০০.০০</div>
+
+            <div class="receipt-row">
+              <span style="color: var(--text-secondary);" id="lbl-sm-rec-lbl-recip">প্রাপক</span>
+              <span style="font-weight: 700;" id="sm-rec-phone">01911-234567</span>
+            </div>
+            <div class="receipt-row">
+              <span style="color: var(--text-secondary);" id="lbl-sm-rec-lbl-trx">TrxID</span>
+              <span style="font-weight: 700; color: var(--primary);" id="sm-rec-trx">9K82PL81M</span>
+            </div>
+            <div class="receipt-row">
+              <span style="color: var(--text-secondary);" id="lbl-sm-rec-lbl-fee">চার্জ</span>
+              <span style="font-weight: 700; color: var(--income);" id="sm-rec-fee">৳ ০.০০</span>
+            </div>
+            <div class="receipt-row">
+              <span style="color: var(--text-secondary);" id="lbl-sm-rec-lbl-newbal">নতুন ব্যালেন্স</span>
+              <span style="font-weight: 700;" id="sm-rec-new-bal">৳ ২৩,৩৫০.০০</span>
+            </div>
+            <div class="receipt-row">
+              <span style="color: var(--text-secondary);" id="lbl-sm-rec-lbl-time">সময়</span>
+              <span style="font-weight: 600;" id="sm-rec-time">১৪ নভেম্বর ২০২৬, ৯:৪৫ PM</span>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 8px;">
+            <button class="btn-secondary" style="flex: 1;" onclick="shareReceipt('Send Money')" id="btn-sm-share">
+              <i class="fa-solid fa-share-nodes"></i> শেয়ার
+            </button>
+            <button class="btn-primary" style="flex: 1;" onclick="closeModal('modal-send-money')" id="btn-sm-home">
+              হোমে ফিরে যান
+            </button>
+          </div>
+        </div>
+      </div>
+
+    <div id="modal-cash-out" class="modal-overlay">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <div class="modal-title" id="lbl-modal-co-title"><i class="fa-solid fa-money-bill-wave" style="color: var(--primary);"></i> ক্যাশ আউট (Cash Out)</div>
+          <button class="modal-close-btn" onclick="closeModal('modal-cash-out')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <div id="co-step-form">
+          <div class="form-group">
+            <label class="form-label" id="lbl-co-agent">এজেন্ট নম্বর বা কিউআর কোড</label>
+            <input type="tel" id="co-agent" class="form-input" placeholder="01XXXXXXXXX" value="01811-998877">
+            <div style="display: flex; gap: 6px; margin-top: 6px;">
+              <button class="chip-btn" onclick="document.getElementById('co-agent').value='01811-998877'; updateCoFee();">রহমান টেলিকম (প্রিয়)</button>
+              <button class="chip-btn" onclick="document.getElementById('co-agent').value='01722-112233'; updateCoFee();">আলম ব্রাদার্স</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" id="lbl-co-amt">টাকার পরিমাণ (৳)</label>
+            <input type="number" id="co-amount" class="form-input" value="1000" oninput="updateCoFee()">
+            <div style="display: flex; gap: 6px; margin-top: 6px;">
+              <button class="chip-btn" onclick="setCoAmount(1000)">৳ ১,০০০</button>
+              <button class="chip-btn" onclick="setCoAmount(2000)">৳ ২,০০০</button>
+              <button class="chip-btn" onclick="setCoAmount(5000)">৳ ৫,০০০</button>
+              <button class="chip-btn" onclick="setCoAmount(10000)">৳ ১০,০০০</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" id="lbl-co-pin">৫-সংখ্যার পিন</label>
+            <input type="password" id="co-pin" class="form-input" maxlength="5" inputmode="numeric" placeholder="•••••" style="letter-spacing: 5px;">
+          </div>
+
+          <div style="background: var(--primary-surface); padding: 10px 14px; border-radius: 12px; font-size: 12px; color: var(--primary-dark); margin-bottom: 12px;">
+            <div style="display: flex; justify-content: space-between;">
+              <span id="lbl-co-fee-text">ক্যাশ আউট চার্জ (১%):</span>
+              <span style="font-weight: 800;" id="co-fee-lbl">৳ ১৪.৯০</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-top: 4px;">
+              <span id="lbl-co-tot-text">মোট কাটা হবে:</span>
+              <span style="font-weight: 800; color: var(--primary);" id="co-total-lbl">৳ ১,০১৪.৯০</span>
+            </div>
+          </div>
+
+          <div class="tap-hold-container" id="co-hold-btn" onpointerdown="startHold('co', event)" onpointerup="cancelHold('co', true)" onpointercancel="cancelHold('co')" onpointerleave="cancelHold('co')" oncontextmenu="return false;">
+            <div class="tap-hold-progress" id="co-progress"></div>
+            <div class="tap-hold-text" id="co-hold-text">
+              <i class="fa-solid fa-fingerprint"></i> ক্যাশ আউট নিশ্চিত করতে চাপুন
+            </div>
+          </div>
+          <button type="button" class="btn-primary" style="margin-top: 10px; height: 44px; font-size: 14px;" onclick="confirmHoldDirect('co')">
+            <i class="fa-solid fa-money-bill-wave"></i> সরাসরি ক্যাশ আউট করুন
+          </button>
+        </div>
+
+        <div id="co-step-receipt" style="display: none;">
+          <div class="receipt-box">
+            <div style="width: 50px; height: 50px; border-radius: 50%; background: #DCFCE7; color: #16A34A; display: flex; align-items: center; justify-content: center; font-size: 26px; margin: 0 auto 10px auto;">
+              <i class="fa-solid fa-check"></i>
+            </div>
+            <h3 style="font-size: 18px; font-weight: 800; color: var(--text-primary); margin-bottom: 2px;" id="lbl-co-rec-title">ক্যাশ আউট সফল হয়েছে</h3>
+            <div style="font-size: 24px; font-weight: 800; color: var(--primary); margin: 6px 0;" id="co-rec-amount">৳ ১,০১০.০০</div>
+            <div class="receipt-row">
+              <span style="color: var(--text-secondary);" id="lbl-co-rec-lbl-agent">এজেন্ট</span>
+              <span style="font-weight: 700;">এজেন্ট পয়েন্ট</span>
+            </div>
+            <div class="receipt-row">
+              <span style="color: var(--text-secondary);" id="lbl-co-rec-lbl-trx">TrxID</span>
+              <span style="font-weight: 700; color: var(--primary);" id="co-rec-trx">9M82PL81M</span>
+            </div>
+            <div class="receipt-row">
+              <span style="color: var(--text-secondary);" id="lbl-co-rec-lbl-newbal">নতুন ব্যালেন্স</span>
+              <span style="font-weight: 700;" id="co-rec-new-bal">৳ ২৩,৯৯০.০০</span>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 8px;">
+            <button class="btn-secondary" style="flex: 1;" onclick="shareReceipt('Cash Out')" id="btn-co-share">
+              <i class="fa-solid fa-share-nodes"></i> শেয়ার
+            </button>
+            <button class="btn-primary" style="flex: 1;" onclick="closeModal('modal-cash-out')" id="btn-co-home">
+              হোমে ফিরে যান
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="modal-voucher" class="modal-overlay">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <div class="modal-title"><i class="fa-solid fa-ticket" style="color: var(--primary);"></i> ভাউচার ও ডিসকাউন্ট কুপন</div>
+          <button class="modal-close-btn" onclick="closeModal('modal-voucher')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <div style="display: flex; gap: 8px; margin-bottom: 14px; background: var(--primary-surface); padding: 4px; border-radius: 12px;">
+          <button id="tab-btn-gen-voucher" onclick="switchVoucherTab('generate')" style="flex: 1; padding: 8px; border: none; border-radius: 8px; font-weight: 700; font-size: 12px; cursor: pointer; background: var(--primary); color: white;">কুপন তৈরি</button>
+          <button id="tab-btn-scan-voucher" onclick="switchVoucherTab('scan')" style="flex: 1; padding: 8px; border: none; border-radius: 8px; font-weight: 700; font-size: 12px; cursor: pointer; background: transparent; color: var(--text-secondary);">রিডিম / স্ক্যান</button>
+        </div>
+
+        <div id="voucher-tab-generate">
+          <div style="background: linear-gradient(135deg, var(--primary-deep), var(--primary)); color: white; border-radius: 16px; padding: 14px; text-align: center; margin-bottom: 12px;">
+            <div style="font-size: 11px; opacity: 0.85;">আপনার গিফট ভাউচার</div>
+            <div id="vc-card-code" style="font-size: 20px; font-weight: 800; letter-spacing: 1px; margin: 4px 0;">CASH-SAVE250</div>
+            <div id="vc-card-val" style="font-size: 12px;">মূল্যমান: ৳ 250.00 • মেয়াদ: ৩০ দিন</div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">ক্যাটাগরি</label>
+            <select id="voucher-category" class="form-input" onchange="onVoucherCategoryChange()">
+              <option value="Shopping">শপিং ক্যাশব্যাক</option>
+              <option value="Food">ফুড ডেলিভারি</option>
+              <option value="Travel">ট্রাভেল ও টিকেট</option>
+            </select>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <div class="form-group" style="flex: 1;">
+              <label class="form-label">পরিমাণ (৳)</label>
+              <input type="number" id="voucher-amount" class="form-input" value="250">
+            </div>
+            <div class="form-group" style="flex: 1;">
+              <label class="form-label">মেয়াদ</label>
+              <select id="voucher-validity" class="form-input">
+                <option value="৩০ দিন">৩০ দিন</option>
+                <option value="১৫ দিন">১৫ দিন</option>
+                <option value="৭ দিন">৭ দিন</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn-primary" onclick="generateNewVoucher()">নতুন কুপন তৈরি করুন</button>
+        </div>
+
+        <div id="voucher-tab-scan" style="display: none;">
+          <div class="form-group">
+            <label class="form-label">কুপন কোড লিখুন</label>
+            <input type="text" id="manual-coupon-input" class="form-input" placeholder="CASH-SAVE250" value="CASH-SAVE250">
+          </div>
+          <button class="btn-primary" onclick="redeemCoupon()" style="margin-bottom: 8px;">কুপন রিডিম করুন</button>
+          <button class="btn-secondary" onclick="simulateScanVoucher()"><i class="fa-solid fa-qrcode"></i> স্ক্যান করে ভাউচার রিডিম করুন</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="modal-payment" class="modal-overlay">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <div class="modal-title" id="lbl-modal-pay-title"><i class="fa-solid fa-bag-shopping" style="color: var(--primary);"></i> পেমেন্ট ও লেনদেন</div>
+          <button class="modal-close-btn" onclick="closeModal('modal-payment')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <div style="display: flex; gap: 8px; margin-bottom: 16px; background: var(--primary-surface); padding: 4px; border-radius: 12px;">
+          <button id="pay-mode-merchant-btn" onclick="switchPaymentMode('merchant')" style="flex: 1; padding: 9px 12px; font-weight: 700; font-size: 13px; border: none; border-radius: 8px; cursor: pointer; background: var(--primary); color: white; display: flex; align-items: center; justify-content: center; gap: 6px;">
+            <i class="fa-solid fa-store"></i> 1. মার্চেন্ট পেমেন্ট
+          </button>
+          <button id="pay-mode-customer-btn" onclick="switchPaymentMode('customer')" style="flex: 1; padding: 9px 12px; font-weight: 700; font-size: 13px; border: none; border-radius: 8px; cursor: pointer; background: transparent; color: var(--text-secondary); display: flex; align-items: center; justify-content: center; gap: 6px;">
+            <i class="fa-solid fa-user"></i> 2. কাস্টমার পেমেন্ট
+          </button>
+        </div>
+
+                <button type="button" class="btn-secondary" id="btn-pay-scan-qr" onclick="closeModal('modal-payment'); openQrModal('scan');" style="height: 40px; font-size: 13px; margin-bottom: 14px; border-color: var(--primary-border); color: var(--primary); background: var(--primary-surface);">
+          <i class="fa-solid fa-qrcode"></i> বাংলা QR স্ক্যান করে পেমেন্ট করুন
+        </button>
+
+        <div id="pay-section-merchant">
+          <div class="form-group">
+            <label class="form-label" id="lbl-pay-merch">মার্চেন্ট আউটলেট নির্বাচন করুন</label>
+            <select id="pay-merchant" class="form-input">
+              <option value="বাটা সুজ (Bata Shoes - গুলশান)">বাটা সুজ (Bata Shoes - গুলশান)</option>
+              <option value="স্বপ্ন সুপারশপ (Shwapno - বনানী)">স্বপ্ন সুপারশপ (Shwapno - বনানী)</option>
+              <option value="আড়ং (Aarong - উত্তরা)">আড়ং (Aarong - উত্তরা)</option>
+              <option value="মীনাবাজার (Meena Bazar - ধানমন্ডি)">মীনাবাজার (Meena Bazar - ধানমন্ডি)</option>
+              <option value="এপেক্স ফুটওয়্যার (Apex - বসুন্ধরা)">এপেক্স ফুটওয়্যার (Apex - বসুন্ধরা)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" id="lbl-pay-inv">ইনভয়েস বা কাউন্টার নম্বর</label>
+            <input type="text" id="pay-inv" class="form-input" value="INV-2026-9041">
+          </div>
+        </div>
+
+        <div id="pay-section-customer" style="display: none;">
+          <div class="form-group">
+            <label class="form-label" id="lbl-pay-cust-phone">কাস্টমার / গ্রাহকের মোবাইল নম্বর</label>
+            <input type="tel" id="pay-customer-phone" class="form-input" placeholder="01XXXXXXXXX" value="01799-887766">
+            <div style="display: flex; gap: 6px; margin-top: 6px;">
+              <button class="chip-btn" onclick="document.getElementById('pay-customer-phone').value='01799-887766'">আহনাফ হুসাইন</button>
+              <button class="chip-btn" onclick="document.getElementById('pay-customer-phone').value='01811-223344'">রেহানা পারভীন</button>
+              <button class="chip-btn" onclick="document.getElementById('pay-customer-phone').value='01922-556677'">তানভীর আহমেদ</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" id="lbl-pay-cust-note">রেফারেন্স / পণ্য বিবরণ (ঐচ্ছিক)</label>
+            <input type="text" id="pay-customer-note" class="form-input" placeholder="যেমন: বইয়ের মূল্য বা বকেয়া পরিশোধ" value="পণ্য ডেলিভারি পরিশোধ">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" id="lbl-pay-amt">পেমেন্ট পরিমাণ (৳)</label>
+          <input type="number" id="pay-amount" class="form-input" value="1250">
+          <div style="display: flex; gap: 6px; margin-top: 6px;">
+            <button class="chip-btn" onclick="document.getElementById('pay-amount').value=500">৳ ৫০০</button>
+            <button class="chip-btn" onclick="document.getElementById('pay-amount').value=1000">৳ ১,০০০</button>
+            <button class="chip-btn" onclick="document.getElementById('pay-amount').value=1250">৳ ১,২৫০</button>
+            <button class="chip-btn" onclick="document.getElementById('pay-amount').value=2000">৳ ২,০০০</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" id="lbl-pay-pin">গোপন পিন দিন</label>
+          <input type="password" id="pay-pin" class="form-input" maxlength="5" inputmode="numeric" placeholder="•••••" style="letter-spacing: 5px;">
+        </div>
+
+        <button class="btn-primary" onclick="submitPayment()" id="btn-pay-submit">
+          পেমেন্ট নিশ্চিত করুন <i class="fa-solid fa-circle-check"></i>
+        </button>
+      </div>
+    </div>
+
+    <div id="modal-add-money" class="modal-overlay">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <div class="modal-title" id="lbl-modal-am-title"><i class="fa-solid fa-credit-card" style="color: var(--primary);"></i> অ্যাড মানি (Add Money)</div>
+          <button class="modal-close-btn" onclick="closeModal('modal-add-money')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" id="lbl-am-src">উৎস নির্বাচন করুন</label>
+          <select id="am-source" class="form-input">
+            <option value="BRAC Bank (A/C: *8492)">ব্র্যাক ব্যাংক (BRAC Bank)</option>
+            <option value="City Bank (A/C: *2910)">সিটি ব্যাংক (City Bank)</option>
+            <option value="Visa Card (*5512)">ভিসা ডেবিট/ক্রেডিট কার্ড</option>
+            <option value="Mastercard (*1029)">মাস্টারকার্ড</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" id="lbl-am-amt">টাকার পরিমাণ (৳)</label>
+          <input type="number" id="am-amount" class="form-input" value="5000">
+          <div style="display: flex; gap: 6px; margin-top: 6px;">
+            <button class="chip-btn" onclick="document.getElementById('am-amount').value=1000">৳ ১,০০০</button>
+            <button class="chip-btn" onclick="document.getElementById('am-amount').value=2000">৳ ২,০০০</button>
+            <button class="chip-btn" onclick="document.getElementById('am-amount').value=5000">৳ ৫,০০০</button>
+            <button class="chip-btn" onclick="document.getElementById('am-amount').value=10000">৳ ১০,০০০</button>
+          </div>
+        </div>
+
+        <button class="btn-primary" onclick="submitAddMoney()" id="btn-am-submit">
+          অ্যাড মানি সম্পন্ন করুন <i class="fa-solid fa-plus"></i>
+        </button>
+      </div>
+    </div>
+
+    <div id="modal-pay-bill" class="modal-overlay">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <div class="modal-title" id="lbl-modal-pb-title"><i class="fa-solid fa-receipt" style="color: var(--primary);"></i> ইউটিলিটি পে বিল</div>
+          <button class="modal-close-btn" onclick="closeModal('modal-pay-bill')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px;">
+          <button type="button" id="bcat-elec" onclick="selectBillCategory('electricity')" style="padding: 8px 4px; border-radius: 10px; border: 1.5px solid var(--primary); background: var(--primary-surface); font-size: 11px; font-weight: 700; cursor: pointer;">বিদ্যুৎ</button>
+          <button type="button" id="bcat-water" onclick="selectBillCategory('water')" style="padding: 8px 4px; border-radius: 10px; border: 1px solid var(--card-border); background: var(--surface); font-size: 11px; font-weight: 700; cursor: pointer;">পানি</button>
+          <button type="button" id="bcat-gas" onclick="selectBillCategory('gas')" style="padding: 8px 4px; border-radius: 10px; border: 1px solid var(--card-border); background: var(--surface); font-size: 11px; font-weight: 700; cursor: pointer;">গ্যাস</button>
+          <button type="button" id="bcat-net" onclick="selectBillCategory('internet')" style="padding: 8px 4px; border-radius: 10px; border: 1px solid var(--card-border); background: var(--surface); font-size: 11px; font-weight: 700; cursor: pointer;">ইন্টারনেট</button>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" id="lbl-pb-org">প্রতিষ্ঠান নির্বাচন করুন</label>
+          <select id="pb-org" class="form-input" onchange="onBillerSelected()">
+            <option value="DESCO বিদ্যুৎ (পোস্টপেইড)">DESCO বিদ্যুৎ (পোস্টপেইড)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" id="lbl-pb-acc">গ্রাহক / মিটার / এসএমএস অ্যাকাউন্ট নম্বর</label>
+          <div style="display: flex; gap: 6px;">
+            <input type="text" id="pb-acc" class="form-input" value="10928374">
+            <button type="button" class="btn-secondary" style="width: auto; padding: 0 12px;" onclick="checkLiveBill()">চেক</button>
+          </div>
+          <div style="font-size: 11px; color: var(--primary); margin-top: 4px;">বকেয়া বিল: <b id="bill-due-amount">৳ 1420.00</b></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" id="lbl-pb-amt">বিলের পরিমাণ (৳)</label>
+          <input type="number" id="pb-amount" class="form-input" value="1420">
+          <div style="display: flex; gap: 6px; margin-top: 6px;">
+            <button class="chip-btn" onclick="document.getElementById('pb-amount').value=1420">বকেয়া বিল (৳ ১,৪২০)</button>
+            <button class="chip-btn" onclick="document.getElementById('pb-amount').value=500">অগ্রিম ৳ ৫০০</button>
+            <button class="chip-btn" onclick="document.getElementById('pb-amount').value=2000">৳ ২,০০০</button>
+          </div>
+        </div>
+
+        <button class="btn-primary" onclick="submitPayBill()" id="btn-pb-submit">
+          বিল পরিশোধ করুন →
+        </button>
+      </div>
+    </div>
+
+    <div id="modal-split-bill" class="modal-overlay">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <div class="modal-title"><i class="fa-solid fa-users" style="color: var(--primary);"></i> বিল স্প্লিট (Split Bill)</div>
+          <button class="modal-close-btn" onclick="closeModal('modal-split-bill')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 12px;">🍕 রেস্টুরেন্ট, মেস বা বন্ধুদের সাথে আড্ডার বিল সবার মাঝে সমানভাবে ভাগ করুন।</p>
+        <div class="form-group">
+          <label class="form-label">ইভেন্টের নাম</label>
+          <input type="text" id="split-event-name" class="form-input" value="টিম ডিনার">
+        </div>
+        <div class="form-group">
+          <label class="form-label">মোট বিল (৳)</label>
+          <input type="number" id="split-total-amount" class="form-input" value="2400" oninput="calculateSplitBill()">
+        </div>
+        <div style="background: var(--primary-surface); padding: 10px 14px; border-radius: 12px; margin-bottom: 12px;">
+          <div style="font-size: 12px; color: var(--text-secondary);" id="split-summary-txt">আপনি সহ ৪ জন সদস্য</div>
+          <div style="font-size: 18px; font-weight: 800; color: var(--primary);" id="split-per-person">৳ 600.00</div>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+          <span style="font-size: 12px; font-weight: 700;">বন্ধুদের তালিকা</span>
+          <a onclick="clearAllSplitFriends()" style="font-size: 11px; color: var(--primary); cursor: pointer;">সব মুছুন</a>
+        </div>
+        <div id="split-friends-list" style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px;"></div>
+        <div style="display: flex; gap: 6px; margin-bottom: 14px;">
+          <input type="tel" id="split-custom-phone" class="form-input" placeholder="01XXXXXXXXX">
+          <button type="button" class="btn-secondary" style="width: auto; padding: 0 14px;" onclick="addCustomSplitFriend()">+ যোগ</button>
+        </div>
+        <button class="btn-primary" onclick="submitSplitBillRequest()" id="btn-split-submit">
+          <i class="fa-solid fa-paper-plane"></i> নির্বাচিত বন্ধুদের কাছে রিকোয়েস্ট পাঠান
+        </button>
+      </div>
+    </div>
+
+    <div id="modal-savings" class="modal-overlay">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <div class="modal-title" id="lbl-modal-sav-title"><i class="fa-solid fa-piggy-bank" style="color: var(--primary);"></i> সেভিংস স্কিম (DPS)</div>
+          <button class="modal-close-btn" onclick="closeModal('modal-savings')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div id="lbl-sav-text" style="background: var(--primary-surface); padding: 12px; border-radius: 12px; margin-bottom: 14px; font-size: 13px; color: var(--primary-dark);">
+          সেভিংস অ্যাকাউন্ট খুলুন এবং মুনাফা অর্জন করুন।
+        </div>
+        <div class="form-group">
+          <label class="form-label" id="lbl-sav-fi">আর্থিক প্রতিষ্ঠান নির্বাচন</label>
+          <select class="form-input">
+            <option>IDLC Finance Limited</option>
+            <option>BRAC Bank DPS</option>
+            <option>Dhaka Bank Limited</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" id="lbl-sav-tenure">মেয়াদ নির্বাচন করুন</label>
+          <select class="form-input">
+            <option>১ বছর</option>
+            <option>২ বছর</option>
+            <option>৩ বছর</option>
+          </select>
+        </div>
+        <button class="btn-primary" id="btn-sav-submit" onclick="showToast('নতুন সেভিংস স্কিম সফলভাবে চালু হয়েছে!'); closeModal('modal-savings');">
+          সেভিংস চালু করুন →
+        </button>
+      </div>
+    </div>
+
+    <div id="modal-budget" class="modal-overlay">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <div class="modal-title" id="lbl-modal-bud-title"><i class="fa-solid fa-chart-pie" style="color: var(--primary);"></i> মাসিক বাজেট</div>
+          <button class="modal-close-btn" onclick="closeModal('modal-budget')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div style="margin-bottom: 14px;">
+          <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px;">
+            <b id="lbl-bud-food">খাদ্য ও মুদিখানা (৳)</b>
+            <span style="color: var(--primary); font-weight: 700;">৳ ৭,৬০০ / ৳ ১০,০০০</span>
+          </div>
+          <div style="height: 8px; background: var(--card-border); border-radius: 4px; overflow: hidden;">
+            <div style="height: 100%; width: 76%; background: var(--primary); border-radius: 4px;"></div>
+          </div>
+        </div>
+        <div style="margin-bottom: 14px;">
+          <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px;">
+            <b id="lbl-bud-commute">যাতায়াত ও পরিবহন (৳)</b>
+            <span style="color: var(--income); font-weight: 700;">৳ ২,৪০০ / ৳ ৪,০০০</span>
+          </div>
+          <div style="height: 8px; background: var(--card-border); border-radius: 4px; overflow: hidden;">
+            <div style="height: 100%; width: 60%; background: var(--income); border-radius: 4px;"></div>
+          </div>
+        </div>
+        <div style="margin-bottom: 14px;">
+          <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px;">
+            <b id="lbl-bud-util">ইউটিলিটি ও বিল (৳)</b>
+            <span style="color: var(--warning); font-weight: 700;">৳ ১,৪২০ / ৳ ২,০০০</span>
+          </div>
+          <div style="height: 8px; background: var(--card-border); border-radius: 4px; overflow: hidden;">
+            <div style="height: 100%; width: 71%; background: var(--warning); border-radius: 4px;"></div>
+          </div>
+        </div>
+        <button class="btn-primary" id="btn-bud-submit" onclick="showToast('নতুন মাসিক বাজেট যুক্ত করা হয়েছে!'); closeModal('modal-budget');">
+          বাজেট সেভ করুন →
+        </button>
+      </div>
+    </div>
+
+    <div id="modal-accounts" class="modal-overlay">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <div class="modal-title" id="lbl-modal-acc-title"><i class="fa-solid fa-wallet" style="color: var(--primary);"></i> অ্যাকাউন্ট সমূহ</div>
+          <button class="modal-close-btn" onclick="closeModal('modal-accounts')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div style="background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); color: white; border-radius: 16px; padding: 14px 16px; margin-bottom: 14px;">
+          <div style="font-size: 11px; opacity: 0.85;" id="lbl-acc-primary-desc">আপনার প্রাথমিক My Cash মোবাইল ব্যাংকিং একাউন্ট</div>
+          <div style="font-size: 22px; font-weight: 800; margin: 4px 0;" id="acc-main-balance">৳ ২৪,৮৫০.০০</div>
+          <div style="font-size: 11px; opacity: 0.85;" id="acc-main-phone">+88 01712-345678 • সক্রিয়</div>
+        </div>
+        <div style="font-size: 13px; font-weight: 700; color: var(--text-primary); margin-bottom: 8px;" id="lbl-acc-banks-head">সংযুক্ত ব্যাংক একাউন্ট</div>
+        <div style="background: var(--surface); border: 1px solid var(--card-border); border-radius: 12px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+          <div>
+            <div style="font-size: 13px; font-weight: 700;">BRAC Bank Limited</div>
+            <div style="font-size: 11px; color: var(--text-secondary);">A/C: ****8492</div>
+          </div>
+          <button class="chip-btn" onclick="closeModal('modal-accounts'); openModal('modal-add-money');">অ্যাড মানি</button>
+        </div>
+        <div style="font-size: 13px; font-weight: 700; color: var(--text-primary); margin-bottom: 8px;" id="lbl-acc-cards-head">সংযুক্ত কার্ড</div>
+        <div style="background: var(--surface); border: 1px solid var(--card-border); border-radius: 12px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;">
+          <div>
+            <div style="font-size: 13px; font-weight: 700;">Visa Platinum Debit</div>
+            <div style="font-size: 11px; color: var(--text-secondary);">Card: ****5512</div>
+          </div>
+          <button class="chip-btn" onclick="closeModal('modal-accounts'); openModal('modal-add-money');">ব্যবহার</button>
+        </div>
+        <button class="btn-primary" id="btn-acc-add" onclick="linkNewAccountPrompt()">+ নতুন একাউন্ট / কার্ড যুক্ত করুন</button>
+      </div>
+    </div>
+
+    <div id="modal-statement" class="modal-overlay">
+      <div class="modal-sheet" style="max-height: 90%;">
+        <div class="modal-header">
+          <div class="modal-title" id="lbl-modal-stmt-title"><i class="fa-solid fa-receipt" style="color: var(--primary);"></i> লেনদেন বিবরণী</div>
+          <button class="modal-close-btn" onclick="closeModal('modal-statement')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div style="display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px;">
+          <button class="chip-btn active" id="filter-all" onclick="filterTx('all')">সব</button>
+          <button class="chip-btn" id="filter-send" onclick="filterTx('send')">সেন্ড</button>
+          <button class="chip-btn" id="filter-cashout" onclick="filterTx('cashout')">ক্যাশ আউট</button>
+          <button class="chip-btn" id="filter-recharge" onclick="filterTx('recharge')">রিচার্জ</button>
+          <button class="chip-btn" id="filter-payment" onclick="filterTx('payment')">পেমেন্ট</button>
+        </div>
+        <div id="statement-tx-list"></div>
+        <button class="btn-secondary" id="btn-stmt-pdf" style="margin-top: 14px;" onclick="showToast('স্টেটমেন্ট পিডিএফ ডাউনলোড শুরু হয়েছে!')">↓ PDF ডাউনলোড করুন</button>
+      </div>
+    </div>
+
+    <div id="modal-limits" class="modal-overlay">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <div class="modal-title" id="lbl-modal-lim-title"><i class="fa-solid fa-chart-simple" style="color: var(--primary);"></i> দৈনিক লিমিট ও চার্জ</div>
+          <button class="modal-close-btn" onclick="closeModal('modal-limits')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <table style="width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 14px;">
+          <thead>
+            <tr style="border-bottom: 1.5px solid var(--primary); color: var(--primary-dark);">
+              <th style="text-align: left; padding: 6px 0;" id="th-lim-service">সেবা</th>
+              <th style="text-align: right; padding: 6px 0;" id="th-lim-daily">দৈনিক সীমা</th>
+              <th style="text-align: right; padding: 6px 0;" id="th-lim-fee">চার্জ</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="border-bottom: 1px solid var(--divider);"><td style="padding: 8px 0;" id="td-lim-sm">সেন্ড মানি</td><td style="text-align: right;">৳ ২৫,০০০</td><td style="text-align: right; color: var(--income); font-weight: 700;" id="td-lim-sm-fee">৳ ০.০০ (৫টি প্রিয়)</td></tr>
+            <tr style="border-bottom: 1px solid var(--divider);"><td style="padding: 8px 0;" id="td-lim-co">ক্যাশ আউট</td><td style="text-align: right;">৳ ২৫,০০০</td><td style="text-align: right;">১.০০%</td></tr>
+            <tr style="border-bottom: 1px solid var(--divider);"><td style="padding: 8px 0;" id="td-lim-rc">মোবাইল রিচার্জ</td><td style="text-align: right;">৳ ১০,০০০</td><td style="text-align: right; color: var(--income); font-weight: 700;" id="td-lim-rc-fee">ফ্রি</td></tr>
+            <tr style="border-bottom: 1px solid var(--divider);"><td style="padding: 8px 0;" id="td-lim-pay">পেমেন্ট</td><td style="text-align: right;">৳ ৫০,০০০</td><td style="text-align: right; color: var(--income); font-weight: 700;" id="td-lim-pay-fee">ফ্রি</td></tr>
+            <tr><td style="padding: 8px 0;" id="td-lim-am">অ্যাড মানি</td><td style="text-align: right;">৳ ৩০,০০০</td><td style="text-align: right; color: var(--income); font-weight: 700;" id="td-lim-am-fee">ফ্রি</td></tr>
+          </tbody>
+        </table>
+        <button class="btn-primary" onclick="closeModal('modal-limits')" id="btn-lim-ok">ঠিক আছে</button>
+      </div>
+    </div>
+
+    <div id="modal-qr" class="modal-overlay">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <div class="modal-title" id="lbl-modal-qr-title"><i class="fa-solid fa-qrcode" style="color: var(--primary);"></i> বাংলা QR (Bangla QR)</div>
+          <button class="modal-close-btn" onclick="closeModal('modal-qr')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <div style="display: flex; gap: 8px; margin-bottom: 16px;">
+          <button class="btn-primary" id="btn-tab-myqr" style="flex: 1; height: 38px; font-size: 13px;" onclick="switchQrTab('myqr')">আমার বাংলা QR</button>
+          <button class="btn-secondary" id="btn-tab-scan" style="flex: 1; height: 38px; font-size: 13px;" onclick="switchQrTab('scan')">QR স্ক্যান করুন</button>
+        </div>
+
+        <div id="qr-tab-myqr" style="text-align: center; padding: 6px 0;">
+          <div style="font-size: 16px; font-weight: 800; color: var(--text-primary);" id="qr-user-name">Abidur Rahman</div>
+          <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 12px;" id="qr-user-phone">+88 01712-345678</div>
+
+          <div style="display: inline-flex; flex-direction: column; align-items: center; background: white; padding: 12px 14px 14px 14px; border-radius: 20px; border: 2px solid var(--primary-border); box-shadow: 0 6px 20px rgba(26, 86, 219, 0.12);">
+            <div style="background: linear-gradient(90deg, #006A4E, #1A56DB); color: white; font-size: 11px; font-weight: 800; padding: 4px 12px; border-radius: 20px; margin-bottom: 10px; display: inline-flex; align-items: center; gap: 5px;">
+              <i class="fa-solid fa-qrcode"></i>
+              <span>বাংলা QR • Bangla QR</span>
+            </div>
+            <canvas id="bangla-qr-canvas" width="196" height="196" style="width: 196px; height: 196px; display: block;"></canvas>
+          </div>
+
+          <div style="margin-top: 10px; font-size: 11px; font-weight: 700; color: var(--primary);" id="qr-mode-badge">স্ট্যাটিক বাংলা QR • ইন্টারঅপারেবল (BDT 050)</div>
+
+          <div class="form-group" style="margin-top: 12px; text-align: left;">
+            <label class="form-label" for="qr-dynamic-amount" style="font-size: 12px;">নির্দিষ্ট পরিমাণ সেট করুন (ঐচ্ছিক)</label>
+            <input type="number" id="qr-dynamic-amount" class="form-input" placeholder="যেমন: 500" oninput="renderMyBanglaQr()">
+          </div>
+
+          <button class="btn-secondary" onclick="copyBanglaQrPayload()" style="height: 40px; font-size: 13px;">
+            <i class="fa-regular fa-copy"></i> বাংলা QR কোড কপি করুন
+          </button>
+          <p style="font-size: 11px; color: var(--text-secondary); margin-top: 10px; word-break: break-all; font-family: monospace; background: var(--primary-surface); padding: 8px 10px; border-radius: 10px;" id="qr-payload-preview"></p>
+          <p style="font-size: 12px; color: var(--text-secondary); margin-top: 8px;" id="lbl-qr-receive-desc">টাকা গ্রহণ করতে যেকোনো ব্যাংক বা MFS অ্যাপ দিয়ে এই বাংলা QR স্ক্যান করুন</p>
+        </div>
+
+
+        <div id="qr-tab-scan" style="display: none; text-align: center;">
+          <div id="qr-camera-box" style="width: 210px; height: 210px; margin: 0 auto; background: #0B132B; border-radius: 18px; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center;">
+            <video id="qr-camera-video" playsinline muted style="display: none; width: 100%; height: 100%; object-fit: cover;"></video>
+            <div style="position: absolute; width: 155px; height: 155px; border: 2px dashed #10B981; border-radius: 12px; pointer-events: none;"></div>
+            <div style="position: absolute; width: 100%; height: 2px; background: #10B981; box-shadow: 0 0 10px #10B981; animation: scanLine 2s infinite ease-in-out; pointer-events: none;"></div>
+            <i id="qr-camera-placeholder" class="fa-solid fa-qrcode" style="color: rgba(255,255,255,0.22); font-size: 56px;"></i>
+          </div>
+          <p style="font-size: 12px; color: var(--text-secondary); margin-top: 10px;" id="lbl-qr-scan-desc">মার্চেন্ট বা এজেন্টের বাংলা QR কোড ফ্রেমের ভেতরে রাখুন</p>
+          <div style="display: flex; gap: 8px; margin-top: 10px;">
+            <button type="button" id="btn-qr-camera-toggle" class="btn-primary" style="flex: 1; height: 38px; font-size: 12px;" onclick="toggleBanglaQrCamera()">
+              <i class="fa-solid fa-camera"></i> ক্যামেরা চালু করুন
+            </button>
+            <label class="btn-secondary" style="flex: 1; height: 38px; font-size: 12px; cursor: pointer; margin: 0;">
+              <i class="fa-regular fa-image"></i> QR ছবি আপলোড
+              <input type="file" id="qr-image-upload" accept="image/*" style="display: none;" onchange="scanBanglaQrImageFile(this)">
+            </label>
+          </div>
+          <div style="text-align: left; margin-top: 12px;">
+            <div style="font-size: 12px; font-weight: 800; color: var(--text-primary); margin-bottom: 6px;">দ্রুত ডেমো বাংলা QR স্ক্যান:</div>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;">
+              <button type="button" class="btn-secondary" style="width: auto; height: 32px; padding: 0 10px; font-size: 11px;" onclick="scanDemoBanglaQr('Shwapno Super Shop', '01711223344', 850, 'MERCHANT')">স্বপ্ন (৳850)</button>
+              <button type="button" class="btn-secondary" style="width: auto; height: 32px; padding: 0 10px; font-size: 11px;" onclick="scanDemoBanglaQr('Pathao Food', '01819445566', 0, 'MERCHANT')">পাঠাও ফুড</button>
+              <button type="button" class="btn-secondary" style="width: auto; height: 32px; padding: 0 10px; font-size: 11px;" onclick="scanDemoBanglaQr('My Cash Agent', '01612334455', 0, 'AGENT')">এজেন্ট QR</button>
+            </div>
+            <div style="display: flex; gap: 6px;">
+              <input type="text" id="qr-scan-input" class="form-input" style="height: 40px; font-size: 12px;" placeholder="000201... (Bangla QR) অথবা নম্বর দিন">
+              <button type="button" class="btn-primary" style="width: auto; height: 40px; padding: 0 14px; font-size: 12px;" onclick="parseAndPreviewBanglaQr()">যাচাই</button>
+            </div>
+          </div>
+          <div id="qr-scan-confirm-box" style="display: none; text-align: left; margin-top: 12px; background: var(--primary-surface); border: 1px solid var(--primary-border); border-radius: 14px; padding: 12px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <div>
+                <div id="qr-scanned-merchant" style="font-size: 14px; font-weight: 800; color: var(--text-primary);"></div>
+                <div id="qr-scanned-meta" style="font-size: 11px; color: var(--text-secondary);"></div>
+              </div>
+              <span id="qr-scanned-badge" style="font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 10px; background: #D1FAE5; color: #059669;">বাংলা QR ✓</span>
+            </div>
+            <div id="qr-scanned-avail" style="font-size: 11px; font-weight: 700; color: var(--primary); margin-bottom: 8px;"></div>
+            <div class="form-group" style="margin-bottom: 8px;">
+              <input type="number" id="qr-pay-amount" class="form-input" style="height: 40px;" placeholder="পরিমাণ (৳)">
+            </div>
+            <div class="form-group" style="margin-bottom: 10px;">
+              <input type="password" id="qr-pay-pin" class="form-input" style="height: 40px;" maxlength="5" placeholder="৫-সংখ্যার পিন">
+            </div>
+            <button type="button" class="btn-primary" style="height: 42px; font-size: 13px;" onclick="submitBanglaQrPayment()">বাংলা QR পেমেন্ট নিশ্চিত করুন</button>
+          </div>
+        </div>
+      </div>
+    </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="modal-profile" class="modal-overlay">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <div class="modal-title" id="lbl-modal-prof-title"><i class="fa-solid fa-user-shield" style="color: var(--primary);"></i> মাই ক্যাশ প্রোফাইল</div>
+          <button class="modal-close-btn" onclick="closeModal('modal-profile')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <div style="text-align: center; margin-bottom: 16px;">
+          <div style="width: 60px; height: 60px; border-radius: 50%; background: var(--primary); color: white; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 800; margin: 0 auto 8px auto;" id="prof-avatar">A</div>
+          <div style="font-size: 17px; font-weight: 800;" id="prof-name">Abidur Rahman</div>
+          <div style="font-size: 13px; color: var(--text-secondary);" id="prof-phone">+88 01712-345678</div>
+          <div style="font-size: 11px; color: var(--income); font-weight: 700; margin-top: 2px;" id="lbl-prof-verified">✓ জাতীয় পরিচয়পত্র (e-KYC) যাচাইকৃত</div>
+        </div>
+
+        <div style="background: var(--surface); border: 1px solid var(--card-border); border-radius: 14px; padding: 12px 16px; margin-bottom: 16px; font-size: 13px;">
+          <div class="receipt-row"><span id="lbl-prof-occ-lbl">পেশা:</span><b id="prof-occ">ছাত্র / ছাত্রী</b></div>
+          <div class="receipt-row"><span id="lbl-prof-nom-lbl">নমিনী:</span><b id="prof-nom">মা (রেহানা পারভীন)</b></div>
+          <div class="receipt-row"><span id="lbl-prof-date-lbl">নিবন্ধন তারিখ:</span><b>১৪ নভেম্বর ২০২৬</b></div>
+          <div class="receipt-row" onclick="toggleTheme()" style="cursor: pointer;"><span id="lbl-prof-theme-lbl">থিম মোড:</span><b id="prof-theme" style="color: var(--primary);">লাইট মোড ↻</b></div>
+        </div>
+
+                <div id="prof-account-switcher" style="background: var(--primary-surface); border: 1px solid var(--primary-border); border-radius: 14px; padding: 12px 14px; margin-bottom: 12px;">
+          <div style="font-size: 12px; font-weight: 800; color: var(--primary-dark); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;">
+            <span><i class="fa-solid fa-users"></i> সংরক্ষিত অ্যাকাউন্ট (সুইচ করুন)</span>
+            <button type="button" onclick="startAdditionalAccountReg()" style="background: var(--primary); color: white; border: none; padding: 4px 10px; border-radius: 10px; font-size: 11px; font-weight: 700; cursor: pointer;">+ নতুন</button>
+          </div>
+          <div id="prof-saved-accounts-list" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
+        </div>
+
+        <button class="btn-secondary" style="border-color: var(--primary-border); color: var(--primary); margin-bottom: 10px;" onclick="resetAppForDemo()" id="btn-prof-reset">
+          <i class="fa-solid fa-rotate-right"></i> অ্যাকাউন্ট রিসেট করুন (নতুন নিবন্ধন পরীক্ষা)
+        </button>
+
+        <button class="btn-primary" onclick="logoutToLock()" id="btn-prof-logout">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i> লগ আউট করুন
+        </button>
+      </div>
+    </div>
+      </div>
+    </div>
+
+    <div id="modal-ai-chat" class="modal-overlay">
+      <div class="modal-sheet" style="max-height: 85vh; display: flex; flex-direction: column;">
+        <div class="modal-header">
+          <div class="modal-title" style="display: flex; align-items: center; gap: 8px;">
+            <div style="width: 32px; height: 32px; border-radius: 50%; background: var(--primary); color: white; display: flex; align-items: center; justify-content: center; font-size: 16px;">
+              <i class="fa-solid fa-robot"></i>
+            </div>
+            <div>
+              <div style="font-size: 15px; font-weight: 800; color: var(--text-primary);">My Cash AI অ্যাসিস্ট্যান্ট</div>
+              <div style="font-size: 10px; color: var(--income); font-weight: 700;">● সবসময় সহায়তায় প্রস্তুত</div>
+            </div>
+          </div>
+            <button class="modal-close-btn" onclick="closeModal('modal-ai-chat')"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+        </div>
+        <div id="ai-chat-messages" style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 6px 0; min-height: 180px; max-height: 45vh;">
+          <div style="align-self: flex-start; max-width: 85%; background: var(--primary-surface); color: var(--primary-dark); padding: 10px 14px; border-radius: 14px 14px 14px 2px; font-size: 13px; line-height: 1.45; border: 1px solid var(--primary-border);">
+            আসসালামু আলাইকুম! আমি আপনার <b>My Cash AI সহকারী</b>। ব্যালেন্স, খরচ, ক্যাশ আউট ফি বা সঞ্চয় সম্পর্কে প্রশ্ন করুন।
+          </div>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0;">
+          <button class="chip-btn" onclick="sendAiQuickMessage('আমার ব্যালেন্স কত?')">ব্যালেন্স কত?</button>
+          <button class="chip-btn" onclick="sendAiQuickMessage('মোট খরচ কত?')">মোট খরচ?</button>
+          <button class="chip-btn" onclick="sendAiQuickMessage('সঞ্চয়ের পরামর্শ দাও')">সঞ্চয় টিপস</button>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <input type="text" id="ai-chat-input" class="form-input" placeholder="প্রশ্ন লিখুন..." onkeypress="handleAiKeyPress(event)">
+          <button class="btn-primary" style="width: 52px;" onclick="sendAiMessage()"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+      </div>
+    </div>
+
+
+    <div id="modal-request-money" class="modal-overlay">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <div class="modal-title"><i class="fa-solid fa-hand-holding-dollar" style="color: var(--primary);"></i> টাকা রিকোয়েস্ট করুন (Request Money)</div>
+          <button class="modal-close-btn" onclick="closeModal('modal-request-money')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">যার কাছে টাকা চাইছেন তার নম্বর</label>
+          <input type="tel" id="req-phone" class="form-input" placeholder="01XXXXXXXXX" maxlength="11">
+          <div style="display: flex; gap: 6px; margin-top: 6px;">
+            <button class="chip-btn" onclick="document.getElementById('req-phone').value='01822-334455'">মা</button>
+            <button class="chip-btn" onclick="document.getElementById('req-phone').value='01733-445566'">বাবা</button>
+            <button class="chip-btn" onclick="document.getElementById('req-phone').value='01911-234567'">সাকিব</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">অনুরোধকৃত টাকার পরিমাণ (৳)</label>
+          <input type="number" id="req-amount" class="form-input" value="1000">
+          <div style="display: flex; gap: 6px; margin-top: 6px;">
+            <button class="chip-btn" onclick="document.getElementById('req-amount').value=500">৳ ৫০০</button>
+            <button class="chip-btn" onclick="document.getElementById('req-amount').value=1000">৳ ১,০০০</button>
+            <button class="chip-btn" onclick="document.getElementById('req-amount').value=2000">৳ ২,০০০</button>
+            <button class="chip-btn" onclick="document.getElementById('req-amount').value=5000">৳ ৫,০০০</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">টাকা চাওয়ার কারণ বা নোট (ঐচ্ছিক)</label>
+          <input type="text" id="req-note" class="form-input" placeholder="যেমন: বই কেনা বা মেস ভাড়া" value="টিউশন ফি ও মাসিক খরচ">
+        </div>
+
+        <div style="background: var(--primary-surface); padding: 10px 14px; border-radius: 12px; font-size: 12px; color: var(--primary-dark); margin-bottom: 14px;">
+          <i class="fa-solid fa-bell"></i> প্রাপকের My Cash অ্যাপে তাৎক্ষণিক নোটিফিকেশন যাবে এবং তিনি এক ক্লিকেই রিকোয়েস্ট এক্সেপ্ট করে টাকা পাঠাতে পারবেন।
+        </div>
+
+        <button class="btn-primary" onclick="submitRequestMoney()">
+          <i class="fa-solid fa-paper-plane"></i> রিকোয়েস্ট পাঠান
+        </button>
+      </div>
+    </div>
+
+
+    <div id="modal-recharge" class="modal-overlay">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <div class="modal-title" id="lbl-modal-rc-title"><i class="fa-solid fa-mobile-screen-button" style="color: var(--primary);"></i> মোবাইল রিচার্জ</div>
+          <button class="modal-close-btn" onclick="closeModal('modal-recharge')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="form-group">
+          <label class="form-label" id="lbl-rc-phone">মোবাইল নম্বর (১১ সংখ্যা)</label>
+          <input type="tel" id="rc-phone" class="form-input" placeholder="01XXXXXXXXX" maxlength="11" oninput="onRechargePhoneInput()">
+          <div id="rc-op-badge" style="font-size: 11px; color: var(--text-muted); margin-top: 5px;">নম্বর লিখলে সিম অপারেটর অটো-সিলেক্ট হবে</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" id="lbl-rc-op">অপারেটর ও টাইপ</label>
+          <select id="rc-operator" class="form-input">
+            <option value="Grameenphone">গ্রামীণফোন (Prepaid)</option>
+            <option value="Robi">রবি (Prepaid)</option>
+            <option value="Banglalink">বাংলালিংক (Prepaid)</option>
+            <option value="Airtel">এয়ারটেল (Prepaid)</option>
+            <option value="Teletalk">টেলিটক (Prepaid)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" id="lbl-rc-offers">অফার নির্বাচন করুন</label>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+            <button class="chip-btn" onclick="document.getElementById('rc-amount').value=50">৳ ৫০</button>
+            <button class="chip-btn" onclick="document.getElementById('rc-amount').value=100">৳ ১০০</button>
+            <button class="chip-btn" onclick="document.getElementById('rc-amount').value=199">৳ ১৯৯ (৫GB)</button>
+            <button class="chip-btn" onclick="document.getElementById('rc-amount').value=499">৳ ৪৯৯ (৩০GB)</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" id="lbl-rc-amt">পরিমাণ (৳)</label>
+          <input type="number" id="rc-amount" class="form-input" value="100">
+        </div>
+        <div class="form-group">
+          <label class="form-label">৫-সংখ্যার পিন দিন</label>
+          <input type="password" id="rc-pin" class="form-input" maxlength="5" inputmode="numeric" placeholder="•••••" style="letter-spacing: 5px;">
+        </div>
+        <button class="btn-primary" onclick="submitRecharge()" id="btn-rc-submit">রিচার্জ করুন →</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
